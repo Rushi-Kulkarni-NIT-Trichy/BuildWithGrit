@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="motivational_quotes">
+        <item>"The only way to do great work is to love what you do. - Steve Jobs"</item>
+        <item>"Your time is limited, don't waste it living someone else's life. - Steve Jobs"</item>
+        <item>"The journey of a thousand miles begins with a single step. - Lao Tzu"</item>
+        <item>"Believe you can and you're halfway there. - Theodore Roosevelt"</item>
+        <item>"Act as if what you do makes a difference. It does. - William James"</item>
+        <item>"Success is not final, failure is not fatal: It is the courage to continue that counts. - Winston Churchill"</item>
+        <item>"It does not matter how slowly you go as long as you do not stop. - Confucius"</item>
+        <item>"The future belongs to those who believe in the beauty of their dreams. - Eleanor Roosevelt"</item>
+        <item>"The best way to predict the future is to create it. - Abraham Lincoln"</item>
+        <item>"Strive not to be a success, but rather to be of value. - Albert Einstein"</item>
+        <item>"Push yourself, because no one else is going to do it for you."</item>
+        <item>"Great things never come from comfort zones."</item>
+        <item>"Dream it. Wish it. Do it."</item>
+        <item>"Success doesn’t just find you. You have to go out and get it."</item>
+        <item>"The harder you work for something, the greater you’ll feel when you achieve it."</item>
+    </string-array>
+</resources>
