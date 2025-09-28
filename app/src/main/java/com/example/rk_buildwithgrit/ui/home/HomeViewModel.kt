@@ -56,15 +56,13 @@ open class HomeViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
         viewModelScope.launch {
-            // --- CORRECTED FUNCTION CALL ---
             ensureDailyItemsAreSetupAndCollect()
-            // --- END CORRECTION ---
         }
         loadRandomQuote()
     }
 
-    // This function definition name should match the call
     private suspend fun ensureDailyItemsAreSetupAndCollect() {
+        // Collect habit definitions separately to avoid issues with flow combinations
         val uniqueHabitDefinitions = repository.getUniqueDefinedHabitNamesAndCategories().firstOrNull() ?: emptyList()
         uniqueHabitDefinitions.forEach { habitDef ->
             val existingInstanceForToday = repository.getActionItemByNameDateAndType(habitDef.name, todayDateString, ActionType.HABIT)
@@ -130,10 +128,8 @@ open class HomeViewModel(application: Application) : AndroidViewModel(applicatio
                 repository.insertActionItem(newItem)
                 setLastAddedType(type)
                 if (type == ActionType.HABIT) {
-                    // Ensure daily items are set up again in case this was a new "master" habit
-                    // The collectLatest on the combine flow should pick up the individual item change.
-                    // Calling this ensures the habit definition source is up-to-date for next day.
-                    ensureDailyItemsAreSetupAndCollect() // Re-run to ensure master list might be updated for next day logic
+                    // Re-collect to ensure the UI updates if a new habit definition was created
+                    ensureDailyItemsAreSetupAndCollect()
                 }
             }
         }
@@ -143,6 +139,15 @@ open class HomeViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             val updatedItem = item.copy(isCompleted = !item.isCompleted)
             repository.updateActionItem(updatedItem)
+        }
+    }
+
+    // New function to delete an action item
+    open fun deleteActionItem(item: ActionItem) {
+        viewModelScope.launch {
+            repository.deleteActionItem(item)
+            // The collection in ensureDailyItemsAreSetupAndCollect() will automatically
+            // update _displayedActionItems after deletion, so no explicit update needed here.
         }
     }
 

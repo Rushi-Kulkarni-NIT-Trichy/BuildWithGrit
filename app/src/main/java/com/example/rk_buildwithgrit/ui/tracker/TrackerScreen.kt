@@ -181,6 +181,16 @@ class FakeActionItemDao(
     override fun getAllUniqueHabitActionNames(): Flow<List<String>> = flowOf(names)
     override fun getOverdueIncompleteTodos(todayDate: String): Flow<List<ActionItem>> = flowOf(emptyList())
     override fun getHabitActionHistory(habitName: String): Flow<List<ActionItem>> = flowOf(historyForSelected[habitName] ?: emptyList())
+
+    // --- FIX APPLIED HERE ---
+    // Changed 'deleteActionItem' to 'delete' to match the abstract member in ActionItemDao.
+    override suspend fun delete(item: ActionItem) {
+        // In a fake DAO, you'd typically remove the item from an internal list.
+        // For simplicity and to only fix the compilation error, we provide an empty implementation.
+        // For actual testing, you would want to implement this to modify a MutableStateFlow or MutableList.
+    }
+    // --- END OF FIX ---
+
     // If ActionItemDao has these (they were commented out in some versions), implement them:
     // override suspend fun getCompletedCountForHabitAction(habitName: String): Int = historyForSelected[habitName]?.count { it.isCompleted } ?: 0
     // override suspend fun getTotalCountForHabitAction(habitName: String): Int = historyForSelected[habitName]?.size ?: 0

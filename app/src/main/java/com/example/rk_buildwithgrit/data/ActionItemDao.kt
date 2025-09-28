@@ -1,4 +1,5 @@
 // Filename: ActionItemDao.kt
+// Data access object (DAO) for the ActionItem entity
 package com.example.rk_buildwithgrit.data
 
 import androidx.room.Dao
@@ -12,13 +13,13 @@ import kotlinx.coroutines.flow.Flow
 interface ActionItemDao {
 
     @Query("SELECT * FROM action_items WHERE date = :date ORDER BY type ASC, isCompleted ASC, id ASC")
-    fun getActionItemsForDate(date: String): Flow<List<ActionItem>>
+    fun getActionItemsForDate(date: String): Flow<List<ActionItem>> // Flow for real-time updates
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE) // Ignore if the item already exists
     suspend fun insertActionItem(item: ActionItem)
 
     @Update
-    suspend fun updateActionItem(item: ActionItem)
+    suspend fun updateActionItem(item: ActionItem) //
 
     @Query("SELECT * FROM action_items WHERE name = :name AND date = :date AND type = :type LIMIT 1")
     suspend fun getActionItemByNameDateAndType(name: String, date: String, type: ActionType): ActionItem?
@@ -32,12 +33,12 @@ interface ActionItemDao {
     """)
     fun getUniqueDefinedHabitNamesAndCategories(): Flow<List<HabitDefinition>>
 
-    @Query("SELECT DISTINCT name FROM action_items WHERE type = 'HABIT' ORDER BY name ASC")
+    @Query("SELECT DISTINCT name FROM action_items WHERE type = 'HABIT' ORDER BY name ASC") // Get unique habit names
     fun getAllUniqueHabitActionNames(): Flow<List<String>>
 
-    @Query("SELECT * FROM action_items WHERE type = 'TODO' AND isCompleted = 0 AND date < :todayDate ORDER BY date ASC")
+    @Query("SELECT * FROM action_items WHERE type = 'TODO' AND isCompleted = 0 AND date < :todayDate ORDER BY date ASC") // Incomplete and overdue
     fun getOverdueIncompleteTodos(todayDate: String): Flow<List<ActionItem>>
 
-    @Query("SELECT * FROM action_items WHERE name = :habitName AND type = 'HABIT' ORDER BY date DESC")
+    @Query("SELECT * FROM action_items WHERE name = :habitName AND type = 'HABIT' ORDER BY date DESC") // Get habit action history
     fun getHabitActionHistory(habitName: String): Flow<List<ActionItem>>
 }

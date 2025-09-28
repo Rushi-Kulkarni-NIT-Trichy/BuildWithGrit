@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Delete // Import for delete icon
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Repeat
@@ -120,6 +121,7 @@ fun HomeScreen(
                     HomeActionItemRow(
                         actionItem = item,
                         onToggleComplete = { homeViewModel.toggleActionItemCompleted(item) },
+                        onDeleteItem = { homeViewModel.deleteActionItem(item) }, // Pass delete action
                         modifier = Modifier.animateItemPlacement( // Animation for item movement
                             animationSpec = spring(
                                 dampingRatio = Spring.DampingRatioLowBouncy,
@@ -170,22 +172,48 @@ fun QuoteCard(quote: String, modifier: Modifier = Modifier) {
 
 // HomeActionItemRow with completion animation (from your working version)
 @Composable
-fun HomeActionItemRow(actionItem: ActionItem, onToggleComplete: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeActionItemRow(
+    actionItem: ActionItem,
+    onToggleComplete: () -> Unit,
+    onDeleteItem: () -> Unit, // New parameter for delete action
+    modifier: Modifier = Modifier
+) {
     val isCompleted = actionItem.isCompleted
     val contentColor by animateColorAsState(targetValue = if (isCompleted) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f) else MaterialTheme.colorScheme.onSurfaceVariant, animationSpec = spring(), label = "itemContentColorAnimV3")
     val checkIconColor by animateColorAsState(targetValue = if (isCompleted) Color(0xFF4CAF50) else MaterialTheme.colorScheme.outline, animationSpec = spring(), label = "itemCheckIconAnimV3")
     val cardContainerColor by animateColorAsState(targetValue = if (isCompleted) MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp) else MaterialTheme.colorScheme.surfaceVariant, animationSpec = spring(), label = "itemCardBgAnimV3")
 
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) } // State to control dialog visibility
+
     Card(
-        modifier = modifier.fillMaxWidth().clickable { onToggleComplete() },
+        modifier = modifier.fillMaxWidth(), // Removed .clickable to control click behavior more granularly
         shape = MaterialTheme.shapes.medium,
         elevation = CardDefaults.cardElevation(defaultElevation = if (isCompleted) 1.dp else 3.dp),
         colors = CardDefaults.cardColors(containerColor = cardContainerColor)
     ) {
-        Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(imageVector = if (actionItem.type == ActionType.HABIT) Icons.Filled.Repeat else Icons.Outlined.CheckBoxOutlineBlank, contentDescription = actionItem.type.name, modifier = Modifier.size(24.dp).padding(end = 12.dp), tint = if (isCompleted) contentColor else MaterialTheme.colorScheme.primary)
-            Text(text = actionItem.name, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp), textDecoration = if (isCompleted) TextDecoration.LineThrough else null, color = contentColor, modifier = Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onToggleComplete() } // Clickable for toggling completion
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = if (actionItem.type == ActionType.HABIT) Icons.Filled.Repeat else Icons.Outlined.CheckBoxOutlineBlank,
+                contentDescription = actionItem.type.name,
+                modifier = Modifier.size(24.dp).padding(end = 12.dp),
+                tint = if (isCompleted) contentColor else MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = actionItem.name,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
+                textDecoration = if (isCompleted) TextDecoration.LineThrough else null,
+                color = contentColor,
+                modifier = Modifier.weight(1f) // Text takes available space
+            )
             Spacer(Modifier.width(12.dp))
+
+            // Completion Icon
             Crossfade(targetState = isCompleted, animationSpec = spring(), label = "completionIconCrossfadeV3") { completed ->
                 if (completed) {
                     Icon(Icons.Filled.CheckCircle, "Mark as Incomplete", tint = checkIconColor, modifier = Modifier.size(28.dp))
@@ -193,7 +221,43 @@ fun HomeActionItemRow(actionItem: ActionItem, onToggleComplete: () -> Unit, modi
                     Icon(Icons.Filled.RadioButtonUnchecked, "Mark as Complete", tint = checkIconColor, modifier = Modifier.size(28.dp))
                 }
             }
+
+            // Delete Button
+            IconButton(onClick = { showDeleteConfirmDialog = true }) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = "Delete ${actionItem.name}",
+                    tint = MaterialTheme.colorScheme.error // Use error color for delete
+                )
+            }
         }
+    }
+
+    // Delete Confirmation Dialog
+    if (showDeleteConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmDialog = false },
+            title = { Text("Confirm Deletion") },
+            text = { Text("Are you sure you want to delete '${actionItem.name}'?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteItem() // Execute deletion
+                        showDeleteConfirmDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showDeleteConfirmDialog = false }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 
@@ -213,6 +277,13 @@ open class PreviewHomeViewModel(application: Application) : HomeViewModel(applic
     fun setPreviewItems(items: List<ActionItem>) { _previewTodaysActionItems.value = items }
     fun setPreviewQuote(quote: String) { _previewCurrentQuote.value = quote }
     // Add setters for filter states if needed for more complex previews
+
+    // Override deleteActionItem for preview purposes to avoid actual DB operations
+    override fun deleteActionItem(item: ActionItem) {
+        val currentList = _previewTodaysActionItems.value.toMutableList()
+        currentList.remove(item)
+        _previewTodaysActionItems.value = currentList
+    }
 }
 
 @Preview(showBackground = true, name = "Home Screen With Items and Filters")

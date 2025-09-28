@@ -19,6 +19,10 @@ class ActionItemRepository(private val actionItemDao: ActionItemDao) {
     suspend fun updateActionItem(item: ActionItem) {
         actionItemDao.updateActionItem(item)
     }
+    suspend fun deleteActionItem(item: ActionItem) { // Add this function
+        actionItemDao.delete(item)
+    }
+
 
     fun getUniqueDefinedHabitNamesAndCategories(): Flow<List<HabitDefinition>> {
         return actionItemDao.getUniqueDefinedHabitNamesAndCategories()
