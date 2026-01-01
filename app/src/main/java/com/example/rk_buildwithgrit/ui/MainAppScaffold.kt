@@ -93,9 +93,9 @@ fun MainAppScaffold() {
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
-                            painter = painterResource(id = R.drawable.try1), // REPLACE with your icon
+                            painter = painterResource(id = R.drawable.srk), // REPLACE with your icon
                             contentDescription = "App Logo",
-                            modifier = Modifier.size(32.dp).padding(end = 8.dp)
+                            modifier = Modifier.size(140.dp).padding(end = 8.dp)
                         )
                         // Text("Build With Grit", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = onTopAppBarColor) // Removed as per your screenshot
                     }

@@ -3,6 +3,7 @@
 package com.example.rk_buildwithgrit.data
 
 import androidx.room.Dao
+import androidx.room.Delete // Import the Delete annotation
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -21,14 +22,17 @@ interface ActionItemDao {
     @Update
     suspend fun updateActionItem(item: ActionItem) //
 
+    @Delete // Add this annotation and function
+    suspend fun delete(item: ActionItem) // This function will be called from your repository
+
     @Query("SELECT * FROM action_items WHERE name = :name AND date = :date AND type = :type LIMIT 1")
     suspend fun getActionItemByNameDateAndType(name: String, date: String, type: ActionType): ActionItem?
 
     @Query("""
-        SELECT name, categoryId 
-        FROM action_items 
-        WHERE type = 'HABIT' 
-        GROUP BY name 
+        SELECT name, categoryId
+        FROM action_items
+        WHERE type = 'HABIT'
+        GROUP BY name
         ORDER BY MAX(id) DESC
     """)
     fun getUniqueDefinedHabitNamesAndCategories(): Flow<List<HabitDefinition>>
